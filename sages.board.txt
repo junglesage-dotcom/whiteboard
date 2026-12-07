@@ -1,0 +1,1498 @@
+# ADVANCED INTERACTIVE DESKTOP WHITEBOARD (AIDW)
+## Technical Architecture and Development Specification
+
+**Project Name:** Advanced Interactive Desktop Whiteboard (AIDW)  
+**Application Type:** Native Desktop Application  
+**Primary Platform:** Windows 10 and Windows 11  
+**Core Programming Language:** Rust  
+**Frontend Languages:** TypeScript, HTML and CSS  
+**Desktop Framework:** Tauri 2  
+**Frontend Framework:** React  
+**Initial Deployment:** Standalone offline-capable desktop application  
+**Database:** SQLite  
+**Architecture:** Modular, Rust-centred hybrid architecture  
+**Development Approach:** Incremental, modular and test-driven development
+
+---
+
+# 1. PROJECT OVERVIEW
+
+## 1.1 Project Description
+
+The Advanced Interactive Desktop Whiteboard (AIDW) is a comprehensive digital workspace designed to support teaching, learning, research, presentations, technical demonstrations, brainstorming, diagramming, mathematical work, collaborative planning and multimedia content creation.
+
+The application will combine the capabilities of a traditional interactive whiteboard, digital notebook, presentation environment, diagramming platform, document annotation tool and AI-assisted instructional workspace.
+
+Unlike conventional whiteboard applications that concentrate primarily on drawing and handwriting, AIDW will provide a structured environment in which users can create, manipulate, organise, annotate, analyse, present and export different forms of digital content.
+
+The application will be developed as a standalone Windows desktop product, with offline functionality at its foundation. Internet connectivity will only be required for optional services such as cloud-based AI providers, online collaboration and future integrations.
+
+## 1.2 Primary Objectives
+
+The application must:
+
+1. Provide an effectively unlimited interactive canvas.
+2. Support freehand drawing, handwriting, annotation and digital sketching.
+3. Provide advanced shape creation and diagramming capabilities.
+4. Support mathematical notation, scientific expressions and graphing.
+5. Allow users to import and annotate documents and multimedia.
+6. Support presentations, teaching sessions and instructional demonstrations.
+7. Provide structured project, board, page and workspace management.
+8. Include optional AI-assisted content creation and analysis.
+9. Support recording and exporting instructional sessions.
+10. Provide reliable local storage, autosaving, backup and recovery.
+11. Operate without an internet connection for its essential functions.
+12. Maintain good performance on moderately powered Windows computers.
+
+## 1.3 Target Users
+
+- Teachers and educators
+- University lecturers and researchers
+- Students and independent learners
+- Data analysts and business analysts
+- Consultants and professional trainers
+- Technical professionals and software developers
+- Researchers and academic writers
+- Presenters and instructional content creators
+
+## 1.4 Product Development Principles
+
+The following principles will guide implementation:
+
+- **Offline-first:** Core functionality must not depend on internet connectivity.
+- **Rust-centred:** Rust owns the durable application logic, core processing and data management.
+- **Modular architecture:** Features must be developed as independent but interoperable modules.
+- **Extensibility:** New tools and capabilities should be incorporable without rewriting the application.
+- **Data integrity:** Projects must be recoverable and resistant to accidental data loss.
+- **Performance:** Rendering, storage and processing must be optimised for available hardware.
+- **User control:** AI-generated content must not modify the canvas without user approval.
+- **Interoperability:** The application should support common document, image, audio, video and vector formats.
+- **Maintainability:** Clear interfaces, typed contracts, automated testing and documentation are required.
+
+---
+
+# 2. SYSTEM ARCHITECTURE
+
+## 2.1 Architectural Overview
+
+AIDW will use a Rust-centred hybrid desktop architecture.
+
+The system will consist of five principal layers:
+
+1. Presentation and user interface layer
+2. Interactive canvas and rendering layer
+3. Rust application and domain engine
+4. Data persistence and storage layer
+5. External integrations and AI services layer
+
+The frontend will manage the user interface, immediate interaction and visual presentation. Rust will manage the authoritative application state, document operations, processing, storage, validation and other core services.
+
+Tauri will provide the desktop application environment and communication bridge between the frontend and Rust backend.
+
+## 2.2 Technology Stack
+
+### A. Core Backend
+
+**Rust**
+
+Rust will be the primary language for application logic and system-level functionality.
+
+Responsibilities include:
+
+- Application state management
+- Canvas document model
+- Object and shape management
+- Drawing and stroke processing
+- Geometry calculations
+- Undo and redo history
+- Project and workspace management
+- Database operations
+- Document processing
+- Export operations
+- AI orchestration
+- Media processing coordination
+- File management
+- Application-level validation and error handling
+
+Recommended Rust dependencies:
+
+| Library | Purpose |
+|---|---|
+| Tauri 2 | Desktop application framework |
+| Serde | Data serialisation and deserialisation |
+| Tokio | Asynchronous operations |
+| SQLx or rusqlite | SQLite database access |
+| UUID | Unique identifiers |
+| Thiserror | Structured error handling |
+| Tracing | Logging and diagnostics |
+| Rayon | Parallel processing where appropriate |
+| Image | Image processing |
+| Lyon | 2D geometry and tessellation |
+| Kurbo | 2D geometric operations |
+| Reqwest | Optional HTTP and AI provider communication |
+| Keyring | Secure credential storage |
+| Zip | Native project package management |
+| Notify | File-system monitoring where required |
+
+These are candidate dependencies. Final selection must consider compatibility, maintenance, licensing and Windows build requirements. 
+the application's first version should be kept lightweight defering local ai inference, advanced gpu rendering and video encoding till later versions. 
+
+### B. Frontend
+
+**React + TypeScript**
+
+The frontend will manage:
+
+- Main application interface
+- Toolbars and contextual menus
+- Canvas interaction
+- Properties panels
+- Workspace navigation
+- Project and board navigation
+- Dialogues and settings
+- User preferences
+- Presentation controls
+- AI interaction interface
+- Immediate visual feedback
+
+Recommended libraries:
+
+| Technology | Purpose |
+|---|---|
+| React | UI framework |
+| TypeScript | Frontend programming language |
+| Vite | Development and build tooling |
+| Tailwind CSS | Styling |
+| Zustand | Frontend transient state |
+| Zod | Frontend schema validation |
+| Konva.js | Initial canvas rendering |
+| PDF.js | PDF viewing and document interaction |
+| KaTeX | Mathematical notation rendering |
+| Plotly.js | Interactive charts and graphs |
+| Vitest | Frontend unit testing |
+| Playwright | End-to-end testing |
+
+### C. Desktop Framework
+
+**Tauri 2**
+
+Tauri will provide:
+
+- Windows desktop packaging
+- Native window management
+- File-system integration
+- Application menus
+- Native dialogs
+- Keyboard shortcuts
+- System notifications
+- Secure communication between Rust and the frontend
+- Application permissions and capabilities
+
+The application must be configured with restrictive permissions. Frontend access to native capabilities should only be granted when required.
+
+### D. Database
+
+**SQLite**
+
+SQLite will provide local structured storage for:
+
+- Workspaces
+- Projects
+- Boards
+- Pages
+- Object metadata
+- User settings
+- Templates
+- Tags
+- Recent files
+- Search indexes
+- Application metadata
+
+Large binary assets should be managed separately from ordinary relational records where appropriate.
+
+### E. Optional Future Technologies
+
+The following technologies may be introduced when their functionality becomes necessary:
+
+- wgpu: GPU-accelerated custom canvas rendering
+- FFmpeg: Audio/video recording and encoding
+- Ollama: Local AI model integration
+- ONNX Runtime: Local machine-learning inference
+- WebRTC: Future real-time collaboration
+- OpenTelemetry: Advanced application observability
+
+These are not mandatory dependencies for the initial release.
+
+---
+
+# 3. RUST-CENTRED APPLICATION DESIGN
+
+## 3.1 Separation of Responsibilities
+
+Rust and TypeScript must have clearly defined responsibilities.
+
+### Rust responsibilities
+
+Rust will own:
+
+- Persistent canvas data
+- Project structures
+- Object identifiers and relationships
+- Document operations
+- Geometry calculations
+- Drawing data processing
+- Undo and redo operations
+- Data validation
+- Storage and recovery
+- Export processing
+- AI request orchestration
+- Background tasks
+
+### TypeScript responsibilities
+
+TypeScript will own:
+
+- User interface
+- Pointer and keyboard interaction
+- Immediate drawing feedback
+- Toolbar interactions
+- Selection handles and visual overlays
+- Temporary interaction state
+- Canvas viewport controls
+- Frontend presentation state
+
+The frontend may maintain temporary representations of objects for responsive interaction, but Rust remains the authority for committed document state.
+
+## 3.2 Communication Architecture
+
+Communication between the frontend and Rust will use Tauri commands and events.
+
+Commands will support request-and-response operations, such as:
+
+- Creating a project
+- Saving a board
+- Importing a document
+- Creating an object
+- Updating an object
+- Exporting a project
+
+Events will communicate backend-originated notifications, such as:
+
+- Save progress
+- Export progress
+- Background task completion
+- AI generation status
+- Recovery notifications
+- Application-level errors
+
+All communication must use structured, typed data contracts.
+
+Serde will be used for Rust serialisation. Shared schemas and generated TypeScript definitions should be used to minimise inconsistencies between the two environments.
+
+## 3.3 Canvas Performance Strategy
+
+Pointer movement and drawing feedback must not depend on repeated backend communication.
+
+When a user draws:
+
+1. The frontend receives pointer or stylus input.
+2. The frontend displays the developing stroke immediately.
+3. The stroke is collected as a sequence of points and associated attributes.
+4. Once the interaction is completed, the stroke is submitted to Rust.
+5. Rust validates and processes the stroke.
+6. The operation is added to document history.
+7. The committed object is persisted according to the save strategy.
+
+This prevents unnecessary communication overhead during high-frequency pointer movement.
+
+## 3.4 Rust Module Organisation
+
+The backend should initially be organised into a manageable number of modules. As the project grows, independent components can become separate Cargo workspace crates.
+
+Potential future crates:
+
+- aidw-core
+- aidw-canvas
+- aidw-geometry
+- aidw-storage
+- aidw-media
+- aidw-ai
+- aidw-export
+
+Avoid creating excessive crates before the boundaries between components are stable.
+
+---
+
+# 4. FUNCTIONAL REQUIREMENTS
+
+# 4.1 Infinite Canvas System
+
+The canvas is the central component of AIDW.
+
+### Required capabilities
+
+- Effectively unlimited logical canvas dimensions
+- Smooth zooming and panning
+- Mouse, keyboard, touch and stylus interaction
+- Multiple canvas backgrounds
+- Grid, dotted, ruled and plain backgrounds
+- Light and dark canvas themes
+- Canvas navigation and minimap
+- Fit-to-screen and fit-to-content
+- Selection and multi-selection
+- Canvas locking
+- Canvas duplication
+- Multiple boards and pages
+- Frame-based organisation
+- Object positioning and transformation
+
+### Canvas architecture
+
+Rust will maintain the authoritative canvas document model.
+
+The frontend renderer will display the model and handle immediate visual interaction.
+
+The canvas coordinate system must be independent of the screen coordinate system. Zoom and pan transformations must not alter the underlying logical positions of objects.
+
+The design should support large documents without requiring every object to be rendered simultaneously. Viewport culling, object indexing and selective rendering should be considered from the beginning.
+
+# 4.2 Drawing and Handwriting System
+
+The drawing system must provide:
+
+- Pen
+- Pencil
+- Brush
+- Marker
+- Highlighter
+- Laser pointer
+- Straight line
+- Arrow
+- Freehand shape
+- Eraser
+- Text annotation
+
+### Drawing properties
+
+Users should be able to configure:
+
+- Stroke colour
+- Thickness
+- Opacity
+- Line style
+- Smoothing
+- Brush characteristics
+- Pressure sensitivity where supported
+- Stroke caps and joins
+
+### Eraser capabilities
+
+- Full stroke erasing
+- Partial stroke erasing
+- Object erasing
+- Area-based erasing
+
+The system should preserve original stroke information where possible to support non-destructive editing and reliable undo operations.
+
+### Implementation
+
+The frontend will capture pointer input and render immediate feedback.
+
+Rust will process completed strokes, calculate relevant geometry, manage committed stroke objects and record operations.
+
+# 4.3 Shapes and Diagramming System
+
+The application must support the creation of:
+
+- Rectangles
+- Squares
+- Circles
+- Ellipses
+- Triangles
+- Polygons
+- Lines
+- Arrows
+- Curves
+- Connectors
+- Callouts
+- Speech bubbles
+- Flowchart symbols
+- Containers
+
+### Advanced diagramming
+
+- Flowcharts
+- Mind maps
+- Concept maps
+- Organisational charts
+- Network diagrams
+- Process diagrams
+- UML-style diagrams
+- Timelines
+- Venn diagrams
+- Decision trees
+- System architecture diagrams
+
+### Editing features
+
+- Editable nodes
+- Editable connectors
+- Automatic connector routing
+- Grouping and ungrouping
+- Alignment
+- Distribution
+- Layer management
+- Object locking
+- Snapping and guides
+- Grid alignment
+- Duplicate and copy
+- Group transformations
+
+Diagram objects must retain their editable properties after saving, reopening and exporting to supported formats.
+
+# 4.4 Text and Typography System
+
+The text system must support:
+
+- Text boxes
+- Rich-text editing
+- Multiple fonts
+- Font sizes
+- Bold, italic and underline
+- Text colour
+- Highlighting
+- Alignment
+- Bulleted and numbered lists
+- Hyperlinks
+- Text rotation
+- Text resizing
+- Unicode and multilingual text
+
+Text must remain editable as a native object within the canvas.
+
+# 4.5 Mathematics and Scientific Tools
+
+AIDW should include a dedicated mathematics and scientific workspace.
+
+### Mathematical notation
+
+Support:
+
+- Fractions
+- Exponents
+- Subscripts
+- Square roots
+- Integrals
+- Summations
+- Limits
+- Matrices
+- Vectors
+- Greek symbols
+- Trigonometric expressions
+- Calculus notation
+- Algebraic expressions
+- Statistical notation
+
+KaTeX will provide mathematical rendering in the initial implementation.
+
+### Mathematical tools
+
+- Scientific calculator
+- Equation editor
+- Coordinate plane
+- Function graphing
+- Geometric construction tools
+- Ruler
+- Compass
+- Protractor
+- Set square
+- Measurement tools
+
+### Scientific resources
+
+- Periodic table
+- Scientific symbols
+- Formula library
+- Physics and chemistry notation
+- Unit conversion tools
+- Statistical visualisation
+
+Where appropriate, calculations should be performed through validated application logic rather than relying solely on rendered mathematical expressions.
+
+# 4.6 Statistical and Analytical Tools
+
+The application should provide basic analytical functionality useful for teaching, research and business presentations.
+
+Required chart types:
+
+- Bar charts
+- Line charts
+- Pie charts
+- Scatter plots
+- Histograms
+- Box plots
+- Area charts
+- Frequency distributions
+
+Users should be able to enter data manually or import supported tabular data.
+
+Charts should be editable objects, with their underlying datasets retained.
+
+Plotly.js may provide the initial chart-rendering implementation. More advanced analytical processing can be implemented in Rust as the requirements become clearer.
+
+# 4.7 Document and Multimedia Integration
+
+The application must support importing and working with:
+
+- PDF
+- PNG
+- JPEG
+- SVG
+- GIF
+- Audio files
+- Video files
+- Common document formats where practical
+
+### PDF functionality
+
+- Import PDF documents
+- Navigate pages
+- Zoom and pan
+- Highlight text
+- Add comments
+- Draw annotations
+- Insert text
+- Add shapes
+- Preserve original document content
+- Export annotated documents
+
+The original document must remain recoverable. Annotations should preferably be stored as a separate layer or structured overlay rather than permanently altering the imported source.
+
+### Multimedia functionality
+
+- Insert images
+- Resize and crop images
+- Rotate and position media
+- Insert audio
+- Insert video
+- Play and pause supported media
+- Control playback
+- Add annotations around media
+- Manage embedded and linked assets
+
+# 4.8 Presentation System
+
+The presentation module will allow users to organise canvas content into presentation sequences.
+
+Features:
+
+- Frames and slides
+- Presentation ordering
+- Full-screen mode
+- Presenter mode
+- Presenter notes
+- Laser pointer
+- Spotlight
+- Hide and reveal
+- Slide transitions
+- Presentation timer
+- Navigation controls
+- Audience-facing display
+- Multi-monitor support where available
+
+The presentation system should reuse canvas objects rather than creating an unrelated content model.
+
+# 4.9 Workspace and Project Management
+
+The application must provide a structured hierarchy:
+
+Workspace → Folder → Project → Board → Page/Frame → Objects
+
+### Workspace management
+
+- Create workspace
+- Rename workspace
+- Delete workspace
+- Switch workspace
+- Workspace settings
+
+### Project management
+
+- Create project
+- Rename project
+- Duplicate project
+- Archive project
+- Delete project
+- Restore project
+- Search projects
+- Add descriptions
+- Add tags
+- Project thumbnails
+- Recent projects
+
+### Board management
+
+- Multiple boards per project
+- Board duplication
+- Board ordering
+- Board backgrounds
+- Board metadata
+- Board locking
+
+### Templates
+
+The application should include reusable templates for:
+
+- Classroom lessons
+- Lecture notes
+- Research planning
+- Brainstorming
+- Mind mapping
+- Flowcharts
+- Business analysis
+- Project planning
+- Statistical analysis
+- Mathematics
+- Presentations
+
+Users should also be able to create and save their own templates.
+
+# 4.10 Recording and Content Production
+
+The recording module should support:
+
+- Canvas recording
+- Screen recording
+- Microphone recording
+- Webcam recording
+- Pause and resume
+- Recording duration
+- Session replay
+- Playback controls
+- Export to MP4
+
+Recording should be optional and should not interfere with normal canvas operation.
+
+FFmpeg may be integrated for encoding and media processing after its packaging and licensing requirements have been evaluated.
+
+The initial recording implementation should prioritise stable screen and canvas recording before adding complex multi-source production features.
+
+# 4.11 AI Integration
+
+AI will be an integrated but optional component.
+
+The application must remain fully usable without an AI connection.
+
+### AI capabilities
+
+**Instructional support**
+- Generate lesson outlines
+- Explain concepts
+- Create examples
+- Generate exercises
+- Generate quizzes
+- Produce summaries
+- Suggest teaching sequences
+
+**Research support**
+- Organise research notes
+- Summarise imported material
+- Identify relationships between concepts
+- Generate research questions
+- Suggest analytical frameworks
+- Assist with academic presentations
+
+**Canvas assistance**
+- Generate diagrams
+- Generate mind maps
+- Convert written instructions into editable objects
+- Suggest layouts
+- Organise existing objects
+- Convert handwriting to text
+- Assist with mathematical notation
+
+**Document assistance**
+- Summarise PDFs
+- Extract key concepts
+- Generate questions from documents
+- Produce structured notes
+
+### AI architecture
+
+AI functionality must be implemented through a provider-independent Rust orchestration layer.
+
+The system should support:
+
+1. Cloud-based AI providers through their APIs.
+2. Optional local models through services such as Ollama.
+3. Future integration with other compatible inference engines.
+
+The AI provider interface should abstract provider-specific request and response formats.
+
+### AI controls and safeguards
+
+- AI must be optional.
+- Users must be able to disable AI.
+- API credentials must not be stored in plaintext.
+- Local AI must not require internet access once the model is available.
+- Users must approve AI-generated changes before they are applied to the canvas.
+- AI operations must be identifiable and reversible.
+- Sensitive documents must not be transmitted to external providers without explicit user action.
+
+### Hardware considerations
+
+Local AI model selection must account for system memory, processor capability and available graphics resources. Local AI should be treated as an optional advanced capability rather than a prerequisite for the application.
+
+# 4.12 Saving, Importing and Exporting
+
+### Automatic saving
+
+The application must support:
+
+- Autosave
+- Manual save
+- Save status indicators
+- Recovery after unexpected closure
+- Backup creation
+- Version history where practical
+- Recovery of unsaved work
+
+### Native project format
+
+AIDW should introduce a native project format:
+
+`.aidw`
+
+The native project package should contain:
+
+- Project metadata
+- Board definitions
+- Canvas objects
+- Object relationships
+- Drawing data
+- Embedded assets
+- Page and frame information
+- Relevant configuration
+- Version information
+
+The format should be versioned to support future migrations.
+
+### Export formats
+
+- PDF
+- PNG
+- JPEG
+- SVG
+- MP4
+- Native AIDW project
+
+Export operations should support individual objects, selected regions, complete boards and entire projects where the target format permits.
+
+---
+
+# 5. DATA ARCHITECTURE
+
+## 5.1 Database Design
+
+SQLite will manage structured application data.
+
+Proposed tables:
+
+| Table | Purpose |
+|---|---|
+| workspaces | Workspace records |
+| folders | Project folder hierarchy |
+| projects | Project metadata |
+| boards | Board metadata |
+| pages | Page and frame definitions |
+| objects | Canvas object metadata |
+| assets | Images, documents and media references |
+| templates | Template definitions |
+| tags | Tag records |
+| project_tags | Project-tag relationships |
+| settings | Application settings |
+| history | Operation history metadata |
+| ai_sessions | AI session metadata |
+| recordings | Recording metadata |
+
+The actual canvas object payloads may be stored as structured JSON or another versioned representation, with binary media kept separately.
+
+## 5.2 Native Document Model
+
+The native document model should support a common object structure.
+
+Each canvas object should have:
+
+- Unique identifier
+- Object type
+- Position
+- Dimensions
+- Rotation
+- Layer information
+- Visibility
+- Lock status
+- Style properties
+- Object-specific content
+- Creation and modification timestamps
+
+Object types should include:
+
+- Stroke
+- Shape
+- Text
+- Image
+- PDF page
+- Diagram node
+- Connector
+- Chart
+- Audio
+- Video
+- Annotation
+
+The model must allow new object types to be introduced without invalidating older projects.
+
+## 5.3 Undo and Redo
+
+The application should implement command-based document history.
+
+Every committed modification should be represented as an operation with sufficient information to reverse and reapply it.
+
+Examples:
+
+- Create object
+- Delete object
+- Move object
+- Resize object
+- Change colour
+- Edit text
+- Group objects
+- Ungroup objects
+- Import asset
+
+History operations should be managed by Rust.
+
+Temporary pointer movement should not create hundreds of individual history records. A completed interaction should normally be recorded as one logical operation.
+
+## 5.4 File Storage Strategy
+
+The application should use a predictable local directory structure.
+
+Suggested arrangement:
+
+- Application data directory
+- Project data directory
+- Asset directory
+- Temporary processing directory
+- Backup directory
+- Export directory
+- Recovery directory
+
+Users should be able to configure their project storage location.
+
+The application must not silently delete user-created project files during updates or maintenance.
+
+---
+
+# 6. USER INTERFACE AND EXPERIENCE
+
+## 6.1 Main Application Layout
+
+The main interface should consist of:
+
+1. Top application menu
+2. Main toolbar
+3. Left-side tool panel
+4. Central canvas
+5. Right-side properties panel
+6. Bottom status and navigation bar
+
+The interface must allow users to collapse panels to maximise canvas space.
+
+## 6.2 Main Navigation
+
+Primary navigation:
+
+- Home
+- Workspaces
+- Projects
+- Templates
+- Recent
+- Recordings
+- Settings
+
+## 6.3 Contextual Interface
+
+The properties panel should change according to the selected object.
+
+For example:
+
+- Selecting a stroke displays colour, thickness and opacity.
+- Selecting text displays typography and formatting controls.
+- Selecting a shape displays geometry and styling controls.
+- Selecting an image displays crop, size and positioning controls.
+- Selecting a chart displays chart and dataset properties.
+
+## 6.4 Themes
+
+The application should support:
+
+- Light theme
+- Dark theme
+- System theme
+- Custom accent colours
+
+The interface should be visually clean, professional and functional.
+
+## 6.5 Accessibility
+
+The application should support:
+
+- Keyboard navigation
+- Configurable shortcuts
+- Readable interface typography
+- High-contrast options
+- Screen scaling
+- Accessible controls
+- Tooltips
+- Touch-friendly controls where appropriate
+
+---
+
+# 7. PERFORMANCE AND RESOURCE MANAGEMENT
+
+## 7.1 Performance Requirements
+
+AIDW should be designed to work on moderately powered Windows computers.
+
+The architecture must minimise unnecessary background activity and memory consumption.
+
+Important considerations:
+
+- Lazy loading of large assets
+- Efficient canvas rendering
+- Viewport-based object rendering
+- Object indexing
+- Efficient stroke representation
+- Background saving
+- Asynchronous exports
+- Controlled memory allocation
+- Image resolution management
+- Media processing isolation
+
+## 7.2 Rendering Strategy
+
+Konva.js will be used as the initial rendering engine.
+
+This allows development to progress without immediately building a custom graphics engine.
+
+However, the canvas architecture must not become permanently dependent on Konva-specific object structures.
+
+AIDW should maintain its own renderer-independent document model.
+
+A future custom renderer using Rust and wgpu may be introduced if profiling demonstrates that the initial renderer cannot meet performance requirements.
+
+## 7.3 Background Processing
+
+Long-running tasks should not block the user interface.
+
+Examples:
+
+- Project saving
+- Large document imports
+- PDF processing
+- Image processing
+- Exporting
+- AI requests
+- Media encoding
+
+Rust asynchronous tasks and worker processes should be used where appropriate.
+
+Progress and completion notifications should be sent to the frontend through Tauri events.
+
+## 7.4 Hardware Compatibility
+
+The application should target Windows 10 and Windows 11.
+
+The initial development and performance baseline should account for computers with:
+
+- Dual-core or comparable processors
+- 8 GB RAM
+- Integrated graphics
+- SSD storage where available
+
+Advanced local AI, extensive video recording and GPU-intensive rendering may require more capable hardware.
+
+The application must distinguish essential functionality from resource-intensive optional features.
+
+---
+
+# 8. SECURITY AND DATA PROTECTION
+
+Security requirements include:
+
+- Secure API key storage
+- Restricted frontend permissions
+- Input validation
+- Safe file import handling
+- Safe project archive extraction
+- Database integrity checks
+- Controlled external network access
+- Protection against accidental data loss
+- Clear AI data transmission controls
+
+The application should not execute imported project content as code.
+
+External links and imported files must be handled through controlled interfaces.
+
+The AI subsystem must clearly identify when information is being sent to an external service.
+
+---
+
+# 9. PROPOSED PROJECT DIRECTORY STRUCTURE
+
+The repository should separate the frontend, Rust backend, shared contracts, assets, tests and documentation.
+
+```text
+aidw/
+│
+├── frontend/
+│   └── src/
+│       ├── app/
+│       ├── components/
+│       ├── canvas/
+│       ├── tools/
+│       ├── modules/
+│       │   ├── projects/
+│       │   ├── documents/
+│       │   ├── mathematics/
+│       │   ├── diagrams/
+│       │   ├── presentations/
+│       │   ├── recording/
+│       │   └── ai/
+│       ├── hooks/
+│       ├── state/
+│       ├── services/
+│       ├── types/
+│       └── styles/
+│
+├── src-tauri/
+│   ├── src/
+│   │   ├── main.rs
+│   │   ├── lib.rs
+│   │   ├── commands/
+│   │   │   ├── canvas.rs
+│   │   │   ├── projects.rs
+│   │   │   ├── documents.rs
+│   │   │   ├── media.rs
+│   │   │   ├── ai.rs
+│   │   │   └── export.rs
+│   │   │
+│   │   ├── core/
+│   │   │   ├── canvas/
+│   │   │   ├── drawing/
+│   │   │   ├── geometry/
+│   │   │   ├── objects/
+│   │   │   ├── history/
+│   │   │   ├── mathematics/
+│   │   │   ├── diagrams/
+│   │   │   ├── projects/
+│   │   │   ├── documents/
+│   │   │   ├── multimedia/
+│   │   │   ├── recording/
+│   │   │   ├── ai/
+│   │   │   └── storage/
+│   │   │
+│   │   └── state/
+│   │
+│   ├── migrations/
+│   ├── capabilities/
+│   ├── icons/
+│   ├── Cargo.toml
+│   └── tauri.conf.json
+│
+├── shared/
+│   ├── schemas/
+│   ├── types/
+│   └── contracts/
+│
+├── assets/
+├── templates/
+├── tests/
+├── docs/
+├── scripts/
+├── package.json
+├── tsconfig.json
+└── README.md
+```
+
+As the application grows, selected Rust modules can be extracted into separate Cargo workspace crates.
+
+---
+
+# 10. DEVELOPMENT METHODOLOGY AND IMPLEMENTATION ROADMAP
+
+Development should proceed in clearly defined stages. Each stage must produce a working and testable component before the next major stage is introduced.
+
+## Phase 1: Development Environment and Desktop Foundation
+
+Objectives:
+
+- Install Rust toolchain
+- Install Node.js and npm
+- Configure Tauri 2
+- Configure React and TypeScript
+- Configure Vite
+- Establish the initial repository
+- Create the Rust backend
+- Establish frontend-backend communication
+- Configure Windows development and packaging
+
+Deliverable: A working desktop application shell that launches on Windows.
+
+## Phase 2: Interface and Navigation
+
+Objectives:
+
+- Build the main application layout
+- Implement navigation
+- Build toolbars
+- Build the properties panel
+- Implement workspace navigation
+- Implement theme settings
+- Establish reusable interface components
+
+Deliverable: A functional interface with navigable application sections.
+
+## Phase 3: Canvas Foundation
+
+Objectives:
+
+- Build the Rust canvas data model
+- Implement the frontend canvas renderer
+- Implement coordinate transformations
+- Implement zoom and pan
+- Implement backgrounds and grids
+- Implement viewport management
+- Establish canvas-object contracts
+
+Deliverable: A functioning interactive canvas.
+
+## Phase 4: Drawing and Handwriting
+
+Objectives:
+
+- Implement drawing tools
+- Implement pointer and stylus input
+- Implement stroke properties
+- Implement erasing
+- Implement stroke smoothing
+- Implement completed-stroke processing in Rust
+
+Deliverable: A working digital drawing environment.
+
+## Phase 5: Objects and Geometry
+
+Objectives:
+
+- Implement shape creation
+- Implement object selection
+- Implement movement and resizing
+- Implement rotation
+- Implement grouping
+- Implement connectors
+- Implement snapping and alignment
+
+Deliverable: A functional object and diagramming system.
+
+## Phase 6: Undo, Redo and Document History
+
+Objectives:
+
+- Implement command-based operations
+- Implement undo and redo
+- Implement operation grouping
+- Implement history validation
+- Implement object restoration
+
+Deliverable: Reliable document editing history.
+
+## Phase 7: Projects and Storage
+
+Objectives:
+
+- Implement SQLite
+- Create database migrations
+- Implement workspace management
+- Implement project management
+- Implement board and page management
+- Implement autosave
+- Implement native AIDW project format
+- Implement recovery and backup
+
+Deliverable: Persistent project management with reliable local storage.
+
+## Phase 8: Text, Documents and Multimedia
+
+Objectives:
+
+- Implement text editing
+- Integrate PDF.js
+- Implement PDF annotation
+- Implement image import
+- Implement SVG and GIF support
+- Implement audio and video embedding
+
+Deliverable: A multimedia-enabled whiteboard.
+
+## Phase 9: Mathematics, Science and Analytics
+
+Objectives:
+
+- Integrate KaTeX
+- Implement equation editing
+- Implement scientific tools
+- Implement graphing
+- Integrate Plotly.js
+- Implement data import and chart editing
+
+Deliverable: A mathematics and analytical workspace.
+
+## Phase 10: Presentation and Instructional Tools
+
+Objectives:
+
+- Implement frames and slides
+- Implement presentation mode
+- Implement presenter notes
+- Implement spotlight and pointer
+- Implement timers
+- Implement multi-monitor presentation support
+
+Deliverable: A functional teaching and presentation environment.
+
+## Phase 11: AI Integration
+
+Objectives:
+
+- Implement provider-independent AI architecture
+- Implement secure API configuration
+- Integrate an initial cloud AI provider
+- Implement AI assistance interface
+- Implement diagram generation
+- Implement lesson and research assistance
+- Evaluate optional local AI through Ollama
+- Implement approval and undo mechanisms
+
+Deliverable: An optional AI-assisted whiteboard.
+
+## Phase 12: Recording and Export
+
+Objectives:
+
+- Implement canvas recording
+- Implement screen recording
+- Integrate audio capture
+- Implement media encoding
+- Implement PDF and image export
+- Implement native project export
+- Implement MP4 export
+
+Deliverable: A complete content creation and export system.
+
+## Phase 13: Optimisation and Quality Assurance
+
+Objectives:
+
+- Profile memory consumption
+- Optimise canvas rendering
+- Optimise large-project handling
+- Test database integrity
+- Test crash recovery
+- Test Windows compatibility
+- Test keyboard and pointer interaction
+- Test import and export
+- Conduct security testing
+
+Deliverable: A stable application ready for release testing.
+
+## Phase 14: Packaging and Release
+
+Objectives:
+
+- Create Windows installers
+- Configure application icons
+- Configure versioning
+- Prepare release documentation
+- Implement update strategy
+- Test installation and uninstallation
+- Test data preservation across updates
+
+Deliverable: A distributable Windows desktop application.
+
+---
+
+# 11. TESTING AND QUALITY ASSURANCE
+
+## 11.1 Rust Testing
+
+Rust unit tests should cover:
+
+- Canvas data model
+- Object operations
+- Geometry calculations
+- Drawing processing
+- Undo and redo
+- Database operations
+- Project serialisation
+- File import validation
+- Export processing
+
+Integration tests should cover communication between application modules.
+
+## 11.2 Frontend Testing
+
+Vitest should cover:
+
+- Components
+- State management
+- Tool interactions
+- Canvas controls
+- UI behaviour
+- Validation
+
+Playwright should test complete user workflows.
+
+## 11.3 Application Testing
+
+Required test scenarios:
+
+- Create and save a project
+- Reopen a project
+- Draw and erase
+- Create and edit objects
+- Undo and redo
+- Import a PDF
+- Annotate a document
+- Export a board
+- Recover an interrupted session
+- Operate without internet connectivity
+- Handle large documents
+- Handle unexpected application closure
+
+## 11.4 Release Quality Requirements
+
+A release candidate should demonstrate:
+
+- No critical data-loss defects
+- Stable project saving and reopening
+- Reliable undo and redo
+- Consistent object rendering
+- Correct import and export behaviour
+- Acceptable performance on the baseline hardware
+- Clear error reporting
+- Functional offline operation
+
+---
+
+# 12. FUTURE EXTENSIONS
+
+The initial architecture should allow the following capabilities to be introduced without requiring a fundamental redesign:
+
+1. Real-time online collaboration
+2. Multi-user editing
+3. Cloud project synchronisation
+4. Browser-based companion interface
+5. Mobile companion application
+6. Shared classroom environments
+7. Remote teaching sessions
+8. Advanced local AI
+9. AI-powered handwriting recognition
+10. Voice-to-text transcription
+11. Advanced statistical analysis
+12. Plugin and extension ecosystem
+13. Custom user-created tools
+14. Advanced GPU rendering
+15. Integration with learning management systems
+
+These are future extensions, not requirements for the first release.
+
+---
+
+# 13. INITIAL DEVELOPMENT PRIORITIES
+
+Although AIDW is intended to become a comprehensive application, the initial implementation must establish a dependable technical foundation.
+
+The following features should be prioritised:
+
+1. Windows desktop application shell
+2. Main user interface
+3. Interactive infinite canvas
+4. Drawing and erasing
+5. Basic shapes and text
+6. Object selection and manipulation
+7. Undo and redo
+8. Project and board management
+9. SQLite persistence
+10. Autosave and recovery
+11. PDF and image import
+12. PDF and image export
+
+After these components are stable, the advanced mathematical, scientific, presentation, recording and AI modules should be introduced.
+
+This approach prevents the project from becoming overloaded with unfinished features.
+
+---
+
+# 14. ACCEPTANCE CRITERIA FOR THE FIRST FUNCTIONAL RELEASE
+
+The first functional release should allow a user to:
+
+- Launch AIDW as a Windows desktop application.
+- Create a workspace and project.
+- Create and navigate multiple boards.
+- Open an interactive canvas.
+- Draw, erase and create shapes.
+- Insert and edit text.
+- Select, move, resize and delete objects.
+- Undo and redo editing operations.
+- Save and reopen projects.
+- Automatically save work.
+- Recover a project after an interrupted session.
+- Import images and PDF documents.
+- Annotate imported documents.
+- Export boards as PDF and images.
+- Work without an internet connection.
+
+Advanced AI, recording, real-time collaboration and complex scientific tools may be introduced in subsequent releases.
+
+---
+
+# 15. FINAL ARCHITECTURAL DECISION
+
+AIDW will use a Rust-centred hybrid architecture.
+
+| Component | Technology | Primary responsibility |
+|---|---|---|
+| Desktop framework | Tauri 2 | Native Windows application |
+| Core backend | Rust | Application logic and processing |
+| Frontend | React | User interface |
+| Frontend language | TypeScript | UI and interaction logic |
+| Build tooling | Vite | Frontend development and build |
+| Styling | Tailwind CSS | Interface styling |
+| Initial canvas renderer | Konva.js | Interactive canvas rendering |
+| Database | SQLite | Local structured storage |
+| Data contracts | Serde and shared schemas | Frontend-backend communication |
+| Mathematical rendering | KaTeX | Mathematical notation |
+| PDF processing | PDF.js | PDF viewing and annotation interface |
+| Charting | Plotly.js | Data visualisation |
+| Media processing | FFmpeg | Recording and media encoding |
+| Optional local AI | Ollama | Local model inference |
+| Future GPU renderer | wgpu | Advanced rendering |
+
+**The central architectural rule is that Rust owns the application's durable document model and core operations, while TypeScript manages the interactive presentation layer.**
+
+The initial renderer should remain replaceable, and all important document structures should be independent of any particular frontend rendering library.
+
+the application first version should be kept lightweight defering local ai inference, advanced gpu rendering and video encoding till later versions. 
+
+This gives AIDW a maintainable foundation, preserves the option to introduce a more advanced Rust-based rendering engine later, and avoids unnecessary complexity during early development.

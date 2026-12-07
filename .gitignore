@@ -1,0 +1,39 @@
+# Node.js
+node_modules/
+dist/
+.vite/
+
+# Rust
+target/
+
+# Tauri build output
+src-tauri/target/
+
+# Environment variables and secrets
+.env
+.env.
+!.env.example
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+
+# IDE
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Local databases and runtime data
+*.sqlite
+*.sqlite3
+*.db
+
+# Temporary exports and recordings
+temp/
+tmp/
